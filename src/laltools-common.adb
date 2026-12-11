@@ -2209,6 +2209,9 @@ package body Laltools.Common is
 
          when Ada_Synthetic_Unary_Spec =>
             return No_Params;
+
+         when Ada_Synthetic_Parameterless_Spec =>
+            return No_Params;
       end case;
    end Get_Subp_Spec_Params;
 
