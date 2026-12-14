@@ -213,11 +213,10 @@ package body Utils.Generic_Symbols is
             Result := Last_Index (All_Ptrs);
             Hash_Table (H) := Result; -- link it in (atomic write)
 
-            pragma
-              Assert
-                (if Present (Temp)
-                 then Result /= New_Ptr.Same_Ignoring_Case
-                 else Result = New_Ptr.Same_Ignoring_Case);
+            pragma Assert
+              (if Present (Temp)
+               then Result /= New_Ptr.Same_Ignoring_Case
+               else Result = New_Ptr.Same_Ignoring_Case);
 
             --  Gather statistics:
             if True then
@@ -360,10 +359,9 @@ package body Utils.Generic_Symbols is
          Result : constant Boolean :=
            Same_Ignoring_Case (S1) = Same_Ignoring_Case (S2)
       do
-         pragma
-           Assert
-             (Result
-              = (To_Lower_UTF8 (Str (S1).S) = To_Lower_UTF8 (Str (S2).S)));
+         pragma Assert
+           (Result
+            = (To_Lower_UTF8 (Str (S1).S) = To_Lower_UTF8 (Str (S2).S)));
       end return;
    end Case_Insensitive_Equal;
 

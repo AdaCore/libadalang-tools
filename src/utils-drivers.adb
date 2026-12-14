@@ -204,9 +204,8 @@ package body Utils.Drivers is
          use GNAT.OS_Lib, Environment;
       begin
          Copy_Gnat_Adc;
-         pragma
-           Assert
-             (Get_Current_Dir = Tool_Current_Dir.all & Directory_Separator);
+         pragma Assert
+           (Get_Current_Dir = Tool_Current_Dir.all & Directory_Separator);
 
          --         if not Incremental_Mode then
          --            Change_Dir (Tool_Temp_Dir.all);

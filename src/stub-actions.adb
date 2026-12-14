@@ -455,8 +455,7 @@ package body Stub.Actions is
                VP : constant Public_Part := Vis_Part (N);
                PP : constant Private_Part := Priv_Part (N);
             begin
-               return
-                 (not VP.Is_Null and then Recurse (F_Decls (VP)))
+               return (not VP.Is_Null and then Recurse (F_Decls (VP)))
                  or else (not PP.Is_Null and then Recurse (F_Decls (PP)));
             end;
 
@@ -1186,9 +1185,8 @@ package body Stub.Actions is
                        To_UTF8 (LC_Root_Node_Name);
                      --  Root_Node is the stub (in the Ada sense).
                   begin
-                     return
-                       Replace_String
-                         (Root_Node_Name_String, From => ".", To => "-")
+                     return Replace_String
+                              (Root_Node_Name_String, From => ".", To => "-")
                        & ".adb";
                   end;
                else
@@ -1218,9 +1216,8 @@ package body Stub.Actions is
                else Unit_Body);
          begin
             if Project (Arg_File_Info) /= No_Project then
-               pragma
-                 Assert
-                   (Extending_Project (Project (Arg_File_Info)) = No_Project);
+               pragma Assert
+                 (Extending_Project (Project (Arg_File_Info)) = No_Project);
             --  We don't want to modify extended projects
 
             end if;

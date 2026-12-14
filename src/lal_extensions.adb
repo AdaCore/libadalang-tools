@@ -152,8 +152,7 @@ package body LAL_Extensions is
    begin
       case Kind (Nm) is
          when Ada_Dotted_Name =>
-            return
-              Full_Name (Nm.As_Dotted_Name.F_Prefix)
+            return Full_Name (Nm.As_Dotted_Name.F_Prefix)
               & "."
               & Full_Name (Nm.As_Dotted_Name.F_Suffix.As_Name);
 

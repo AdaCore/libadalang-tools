@@ -400,8 +400,8 @@ package body Utils.Projects is
             Errors              => Errors'Unrestricted_Access,
             Report_Missing_Dirs => False);
 
-         pragma
-           Assert (not Is_Aggregate_Project (My_Project_Tree.Root_Project));
+         pragma Assert
+           (not Is_Aggregate_Project (My_Project_Tree.Root_Project));
       end Load_Aggregated_Project;
 
       -----------------
@@ -494,8 +494,7 @@ package body Utils.Projects is
             Inf : constant File_Info :=
               My_Project_Tree.Info (Create (+Full_Name));
          begin
-            return
-              Inf.Project /= No_Project
+            return Inf.Project /= No_Project
               and then not Is_Externally_Built (Create (+Full_Name));
          end Is_Source_Of_Interest;
 
@@ -990,8 +989,7 @@ package body Utils.Projects is
                   Path_Start := Path_Start + 1;
                end loop;
 
-               return
-                 Res (Opt_Start .. Opt_End)
+               return Res (Opt_Start .. Opt_End)
                  & Normalize_Pathname (Res (Path_Start .. Path_End));
             else
                return Res;

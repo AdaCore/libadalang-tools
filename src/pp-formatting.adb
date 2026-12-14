@@ -85,8 +85,8 @@ package body Pp.Formatting is
 
       if Kind (Cur) = Spaces then
          Next (Cur);
-         pragma
-           Assert (Kind (Cur) not in Enabled_LB_Token | EOL_Token | Spaces);
+         pragma Assert
+           (Kind (Cur) not in Enabled_LB_Token | EOL_Token | Spaces);
       end if;
    end Next_ssnl;
 
@@ -188,8 +188,7 @@ package body Pp.Formatting is
          return True;
       end if;
 
-      return
-        Replace_String (Str (Src_S).S, From => [1 => ASCII.CR], To => "")
+      return Replace_String (Str (Src_S).S, From => [1 => ASCII.CR], To => "")
         = Str (Out_S).S;
    end Equal_Ignoring_CR;
 
@@ -463,8 +462,8 @@ package body Pp.Formatting is
         (Comment_Token : Scanner.Tokn_Cursor; Prev_Token : Scanner.Tokn_Cursor)
          return W_Str
       is
-         pragma
-           Assert (Arg (Cmd, Use_Tabs) and then Kind (Prev_Token) = Tab_Token);
+         pragma Assert
+           (Arg (Cmd, Use_Tabs) and then Kind (Prev_Token) = Tab_Token);
 
          Tab_Str : constant W_Str := To_W_Str (Text (Prev_Token));
          Indent  : constant Positive := Sloc_Col (Comment_Token) - 1;
@@ -503,28 +502,26 @@ package body Pp.Formatting is
       --  Other_Whole_Line_Comment tokens that are not part of a header
       --  comment.
 
-      pragma
-        Assert
-          (if Arg (Cmd, Comments_Gnat_Beginning)
-             and then not Is_Header_Comment (Token_At_Cursor (Comment_Token))
-             and then
-               Kind (Comment_Token)
-               in Fillable_Comment | Other_Whole_Line_Comment
-           then
-             (if Is_Empty_Comment (Token_At_Cursor (Comment_Token))
-              then Scanner.Leading_Blanks (Comment_Token) = 0
-              else Scanner.Leading_Blanks (Comment_Token) >= 2));
+      pragma Assert
+        (if Arg (Cmd, Comments_Gnat_Beginning)
+           and then not Is_Header_Comment (Token_At_Cursor (Comment_Token))
+           and then
+             Kind (Comment_Token)
+             in Fillable_Comment | Other_Whole_Line_Comment
+         then
+           (if Is_Empty_Comment (Token_At_Cursor (Comment_Token))
+            then Scanner.Leading_Blanks (Comment_Token) = 0
+            else Scanner.Leading_Blanks (Comment_Token) >= 2));
 
       Prev_Tok : constant Tokn_Cursor := Prev (Comment_Token);
-      pragma
-        Assert
-          (if Kind (Comment_Token) in Whole_Line_Comment
-           then
-             (if not Arg (Cmd, Use_Tabs)
-              then Kind (Prev_Tok) in Spaces | EOL_Token | Line_Break_Token
-              else
-                Kind (Prev_Tok)
-                in Spaces | Tab_Token | EOL_Token | Line_Break_Token));
+      pragma Assert
+        (if Kind (Comment_Token) in Whole_Line_Comment
+         then
+           (if not Arg (Cmd, Use_Tabs)
+            then Kind (Prev_Tok) in Spaces | EOL_Token | Line_Break_Token
+            else
+              Kind (Prev_Tok)
+              in Spaces | Tab_Token | EOL_Token | Line_Break_Token));
 
       Indentation        : constant W_Str :=
         (if Kind (Comment_Token) in Whole_Line_Comment
@@ -535,12 +532,11 @@ package body Pp.Formatting is
             then Compute_Indentation (Comment_Token, Prev_Tok)
             else "")
          else "");
-      pragma
-        Assert
-          (if Kind (Comment_Token) in Whole_Line_Comment
-           then
-             (if Kind (Prev_Tok) = Spaces
-              then Indentation'Length = Sloc_Col (Comment_Token) - 1));
+      pragma Assert
+        (if Kind (Comment_Token) in Whole_Line_Comment
+         then
+           (if Kind (Prev_Tok) = Spaces
+            then Indentation'Length = Sloc_Col (Comment_Token) - 1));
       First_Line_Prelude : constant W_Str :=
         "--" & [1 .. Scanner.Leading_Blanks (Comment_Token) => ' '];
       --  String that precedes the comment Text (first line)
@@ -1025,10 +1021,8 @@ package body Pp.Formatting is
          Skip (Out_Buf, Up_To => Next_Sloc_First (Prev (Out_Tok)));
 
          --  Make sure we reach the end of both token vector at the same time
-         pragma
-           Assert
-             ((Kind (Out_Tok) = End_Of_Input)
-              = (Kind (Src_Tok) = End_Of_Input));
+         pragma Assert
+           ((Kind (Out_Tok) = End_Of_Input) = (Kind (Src_Tok) = End_Of_Input));
 
          exit when Kind (Src_Tok) = End_Of_Input;
       end loop;
@@ -1308,8 +1302,7 @@ package body Pp.Formatting is
       function Match (Src_Tok, Out_Tok : Tokn_Cursor) return Boolean is
       begin
          if Arg (Cmd, Spaces_Only) then
-            return
-              Kind (Src_Tok) = Kind (Out_Tok)
+            return Kind (Src_Tok) = Kind (Out_Tok)
               and then Case_Insensitive_Equal (Text (Src_Tok), Text (Out_Tok));
          end if;
 
@@ -1324,16 +1317,14 @@ package body Pp.Formatting is
                      | Tab_Token
                      | Other_Lexeme
                      | Illegal_Character =>
-                     pragma
-                       Assert
-                         (Equal_Ignoring_CR (Text (Src_Tok), Text (Out_Tok)));
+                     pragma Assert
+                       (Equal_Ignoring_CR (Text (Src_Tok), Text (Out_Tok)));
                      R := True;
 
                   when Reserved_Word =>
-                     pragma
-                       Assert
-                         (Case_Insensitive_Equal
-                            (Text (Src_Tok), Text (Out_Tok)));
+                     pragma Assert
+                       (Case_Insensitive_Equal
+                          (Text (Src_Tok), Text (Out_Tok)));
                      R := True;
 
                   when Ident =>
@@ -1416,12 +1407,11 @@ package body Pp.Formatting is
                       or else Is_Line_Terminator (Text (X))));
                --  True if X points to a space or NL character
 
-               pragma
-                 Assert
-                   (Text'First = 1
-                    and then Text'Last >= 1
-                    and then (if Text'Last > 1 then not White (1))
-                    and then White (Text'Last));
+               pragma Assert
+                 (Text'First = 1
+                  and then Text'Last >= 1
+                  and then (if Text'Last > 1 then not White (1))
+                  and then White (Text'Last));
                X : Positive := 1;
             begin
                while X <= Text'Last loop
@@ -1739,8 +1729,7 @@ package body Pp.Formatting is
    function Tab_Image (Tabs : Tab_Vector; X : Tab_Index) return String is
       Tab : constant Tab_Rec := Tabs (X);
    begin
-      return
-        "Tabs("
+      return "Tabs("
         & Image (Integer (X))
         & ") = ^"
         & Image (Integer (Tab.Index_In_Line))
@@ -2005,10 +1994,9 @@ package body Pp.Formatting is
          while not After_Last (Tok) loop
 
             if Kind (P) in Line_Break_Token then
-               pragma
-                 Assert
-                   (not (Kind (Prev (Tok)) = Spaces
-                         and then Kind (Tok) = Spaces));
+               pragma Assert
+                 (not (Kind (Prev (Tok)) = Spaces
+                       and then Kind (Tok) = Spaces));
                declare
                   LBI : constant Line_Break_Index :=
                     Line_Break_Token_Index (P);
@@ -2063,14 +2051,13 @@ package body Pp.Formatting is
          pragma Assert (Kind (P) = End_Of_Input);
          Append_Tokn (Tokns, P);
 
-         pragma
-           Debug
-             (Check_Same_Tokens
-                (Tokns,
-                 Saved_New_Tokns,
-                 "Collect_Line_Breaks",
-                 "Tokns",
-                 "Saved_New_Tokns"));
+         pragma Debug
+           (Check_Same_Tokens
+              (Tokns,
+               Saved_New_Tokns,
+               "Collect_Line_Breaks",
+               "Tokns",
+               "Saved_New_Tokns"));
       end Collect_Line_Breaks;
 
       procedure Erase_LB_Toks (All_LB : in out Line_Break_Vector) is
@@ -2160,13 +2147,12 @@ package body Pp.Formatting is
                   if X = Last_Index (All_LBI) then
                      pragma Assert (Break.Enabled and then Break.Length = 0);
                   elsif Break.Enabled then
-                     pragma
-                       Assert
-                         (Break.Length
-                          = Line_Len
-                              (All_LB,
-                               All_LBI (X),
-                               All_LBI (Next_Enabled (Lines_Data, X))));
+                     pragma Assert
+                       (Break.Length
+                        = Line_Len
+                            (All_LB,
+                             All_LBI (X),
+                             All_LBI (Next_Enabled (Lines_Data, X))));
                   else
                      pragma Assert (Break.Length = Natural'Last);
                   end if;
@@ -2230,9 +2216,8 @@ package body Pp.Formatting is
             return;
          end if;
 
-         pragma
-           Debug
-             (Format_Debug_Output (Lines_Data, "before Split_Lines " & Again));
+         pragma Debug
+           (Format_Debug_Output (Lines_Data, "before Split_Lines " & Again));
 
          Collect_Line_Breaks
            (Lines_Data_P,
@@ -2342,22 +2327,20 @@ package body Pp.Formatting is
             end loop; -- through levels
 
             All_LB (All_LBI (F)).Length := Len;
-            pragma
-              Assert
-                (All_LB (All_LBI (F)).Length
-                 = Line_Len
-                     (All_LB,
-                      All_LBI (F),
-                      All_LBI (Next_Enabled (Lines_Data, F)))
-                   + Offset);
+            pragma Assert
+              (All_LB (All_LBI (F)).Length
+               = Line_Len
+                   (All_LB,
+                    All_LBI (F),
+                    All_LBI (Next_Enabled (Lines_Data, F)))
+                 + Offset);
             F := L;
          end loop; -- through line breaks
 
          All_LB (All_LBI (F)).Length := 0; -- last line
 
-         pragma
-           Debug
-             (Format_Debug_Output (Lines_Data, "after Split_Lines " & Again));
+         pragma Debug
+           (Format_Debug_Output (Lines_Data, "after Split_Lines " & Again));
 
          --  In case of partial reformatting of an enum type makes that the
          --  last LB is not always enabled. This is why this assertion will
@@ -2419,17 +2402,14 @@ package body Pp.Formatting is
                         | End_Of_Input
                         | Other_Lexeme
                         | Illegal_Character =>
-                        pragma
-                          Assert
-                            (Equal_Ignoring_CR
-                               (Text (Src_Tok), Text (Out_Tok)));
+                        pragma Assert
+                          (Equal_Ignoring_CR (Text (Src_Tok), Text (Out_Tok)));
                         R := True;
 
                      when Reserved_Word =>
-                        pragma
-                          Assert
-                            (Case_Insensitive_Equal
-                               (Text (Src_Tok), Text (Out_Tok)));
+                        pragma Assert
+                          (Case_Insensitive_Equal
+                             (Text (Src_Tok), Text (Out_Tok)));
                         R := True;
 
                      when Ident =>
@@ -2493,11 +2473,10 @@ package body Pp.Formatting is
                if Kind (New_Tok) = Disabled_LB_Token then
                   Last_LB := New_Tok;
                   New_Cur_Line := New_Cur_Line + 1;
-                  pragma
-                    Assert
-                      (Insert_Blank_Lines (Cmd)
-                       or else
-                         LB_Tok (All_LB (All_LBI (New_Cur_Line))) = New_Tok);
+                  pragma Assert
+                    (Insert_Blank_Lines (Cmd)
+                     or else
+                       LB_Tok (All_LB (All_LBI (New_Cur_Line))) = New_Tok);
                end if;
                Next (New_Tok);
             end loop;
@@ -2505,11 +2484,9 @@ package body Pp.Formatting is
             if Kind (New_Tok) = Enabled_LB_Token then
                Last_LB := New_Tok;
                New_Cur_Line := New_Cur_Line + 1;
-               pragma
-                 Assert
-                   (Insert_Blank_Lines (Cmd)
-                    or else
-                      LB_Tok (All_LB (All_LBI (New_Cur_Line))) = New_Tok);
+               pragma Assert
+                 (Insert_Blank_Lines (Cmd)
+                  or else LB_Tok (All_LB (All_LBI (New_Cur_Line))) = New_Tok);
             end if;
          end Move_Past_Out_Tok;
 
@@ -2531,12 +2508,11 @@ package body Pp.Formatting is
             --  previous line breaks that are at the same level, or that belong
             --  to '('. We stop when we see an enabled line break.
 
-            pragma
-              Assert
-                (if Kind (Last_LB) /= Start_Of_Input
-                 then
-                   (Sloc_First (LB_Tok (LB)) = Sloc_First (Last_LB))
-                   = (LB_Tok (LB) = Last_LB));
+            pragma Assert
+              (if Kind (Last_LB) /= Start_Of_Input
+               then
+                 (Sloc_First (LB_Tok (LB)) = Sloc_First (Last_LB))
+                 = (LB_Tok (LB) = Last_LB));
             if LB_Tok (LB) = Last_LB then
                for Break in reverse 1 .. New_Cur_Line loop
                   declare
@@ -2568,10 +2544,9 @@ package body Pp.Formatting is
          if Arg (Cmd, Source_Line_Breaks) then
             return;
          end if;
-         pragma
-           Debug
-             (Format_Debug_Output
-                (Lines_Data, "before Enable_Line_Breaks_For_EOL_Comments"));
+         pragma Debug
+           (Format_Debug_Output
+              (Lines_Data, "before Enable_Line_Breaks_For_EOL_Comments"));
 
          --  Skip initial EOL_Token token
          pragma Assert (Kind (New_Tok) = Enabled_LB_Token);
@@ -2611,11 +2586,9 @@ package body Pp.Formatting is
                      pragma Assert (Sname_83 (New_Tok));
                   end loop;
 
-                  pragma
-                    Assert
-                      (Disable_Final_Check
-                       or else
-                         Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
+                  pragma Assert
+                    (Disable_Final_Check
+                     or else Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
 
                --  Check for "end Some_Name;" --> "end;" case. This only
                --  happens when the --no-end-id switch was given. Here, the
@@ -2635,11 +2608,9 @@ package body Pp.Formatting is
                      Next_ss (Src_Tok);
                      pragma Assert (Kind (Src_Tok) in Ident | String_Lit);
                   end loop;
-                  pragma
-                    Assert
-                      (Disable_Final_Check
-                       or else
-                         Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
+                  pragma Assert
+                    (Disable_Final_Check
+                     or else Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
 
                --  Check for "private end" --> "end" case, with a possible
                --  comment between "private" and "end".
@@ -2647,10 +2618,9 @@ package body Pp.Formatting is
                elsif Kind (Src_Tok) = Res_Private
                  and then Kind (New_Tok) = Res_End
                then
-                  pragma
-                    Assert
-                      (Disable_Final_Check
-                       or else Kind (Next_Lexeme (Src_Tok)) = Res_End);
+                  pragma Assert
+                    (Disable_Final_Check
+                     or else Kind (Next_Lexeme (Src_Tok)) = Res_End);
                   Next_ss (Src_Tok);
 
                --  Check for "T'((X, Y, Z))" --> "T'(X, Y, Z)" case
@@ -2804,8 +2774,8 @@ package body Pp.Formatting is
          function LB_Needs_To_Be_Enabled (Src_Tok : Tokn_Cursor) return Boolean
          is
          begin
-            return
-              Kind (Src_Tok) in Other_Whole_Line_Comment | Fillable_Comment
+            return Kind (Src_Tok)
+                   in Other_Whole_Line_Comment | Fillable_Comment
               and then Kind (Prev_ss (Src_Tok)) in True_End_Of_Line
               and then
                 (Kind (Prev (Prev_ss (Src_Tok))) in ',' | Res_Is
@@ -2846,17 +2816,14 @@ package body Pp.Formatting is
                         | Tab_Token
                         | Other_Lexeme
                         | Illegal_Character =>
-                        pragma
-                          Assert
-                            (Equal_Ignoring_CR
-                               (Text (Src_Tok), Text (Out_Tok)));
+                        pragma Assert
+                          (Equal_Ignoring_CR (Text (Src_Tok), Text (Out_Tok)));
                         R := True;
 
                      when Reserved_Word =>
-                        pragma
-                          Assert
-                            (Case_Insensitive_Equal
-                               (Text (Src_Tok), Text (Out_Tok)));
+                        pragma Assert
+                          (Case_Insensitive_Equal
+                             (Text (Src_Tok), Text (Out_Tok)));
                         R := True;
 
                      when Ident =>
@@ -3080,10 +3047,8 @@ package body Pp.Formatting is
                    All_LB (Line_Break_Token_Index (Last (New_Tokns'Access)))
                      .Enabled
                then
-                  pragma
-                    Assert
-                      (Kind (Last (New_Tokns'Access))
-                       not in Disabled_LB_Token);
+                  pragma Assert
+                    (Kind (Last (New_Tokns'Access)) not in Disabled_LB_Token);
                   if Kind (Prev (Last (New_Tokns'Access))) in Comment_Kind
                     and then not Arg (Cmd, Source_Line_Breaks)
                   then
@@ -3127,14 +3092,12 @@ package body Pp.Formatting is
                   return False;
                end if;
 
-               pragma
-                 Assert
-                   (Kind (Last (Pending_Tokns'Unchecked_Access))
-                    = Kind (Prev (New_Tok)));
-               pragma
-                 Assert
-                   (Kind (Prev (Last (Pending_Tokns'Unchecked_Access)))
-                    = Kind (Prev (Prev (New_Tok))));
+               pragma Assert
+                 (Kind (Last (Pending_Tokns'Unchecked_Access))
+                  = Kind (Prev (New_Tok)));
+               pragma Assert
+                 (Kind (Prev (Last (Pending_Tokns'Unchecked_Access)))
+                  = Kind (Prev (Prev (New_Tok))));
 
                declare
                   Pending_Space : constant Boolean :=
@@ -3252,12 +3215,10 @@ package body Pp.Formatting is
 
                else
 
-                  pragma
-                    Assert
-                      (if Kind (New_Tok) = Disabled_LB_Token
-                       then
-                         not All_LB (Line_Break_Token_Index (New_Tok))
-                               .Enabled);
+                  pragma Assert
+                    (if Kind (New_Tok) = Disabled_LB_Token
+                     then
+                       not All_LB (Line_Break_Token_Index (New_Tok)).Enabled);
 
                   if Kind (New_Tok) = Enabled_LB_Token then
                      declare
@@ -3377,8 +3338,8 @@ package body Pp.Formatting is
             if X <= Last_Index (Syntax_LBI) then
                return All_LB (Syntax_LBI (X)).Indentation;
             else
-               pragma
-                 Assert (Arg (Cmd, Source_Line_Breaks) or else Partial_GNATPP);
+               pragma Assert
+                 (Arg (Cmd, Source_Line_Breaks) or else Partial_GNATPP);
                return 0;
             end if;
          end After_Indentation;
@@ -3415,16 +3376,15 @@ package body Pp.Formatting is
                --  no blank lines in between, then we try to keep it lined up,
                --  even if "begin" (etc) follows.
 
-               pragma
-                 Assert (Sloc (Start_Line_Src_Tok).Line < Sloc (Src_Tok).Line);
+               pragma Assert
+                 (Sloc (Start_Line_Src_Tok).Line < Sloc (Src_Tok).Line);
                if Sloc (Start_Line_Src_Tok).Line = Sloc (Src_Tok).Line - 1
                  and then Sloc (Start_Line_Src_Tok).Col = Sloc (Src_Tok).Col
                then
                   return True;
                end if;
 
-               return
-                 Kind (New_Tok)
+               return Kind (New_Tok)
                  not in Res_Begin | Res_Else | Res_Elsif | Res_When;
             end Look_Before;
 
@@ -3524,8 +3484,8 @@ package body Pp.Formatting is
                   if Pp_On then
                      Pp_On := False;
                      Last_Pp_Off_On := Src_Tok;
-                     pragma
-                       Assert (Last_Pp_Off_On /= First (Src_Tokns'Access));
+                     pragma Assert
+                       (Last_Pp_Off_On /= First (Src_Tokns'Access));
                   else
                      Utils.Char_Vectors.Char_Vectors.Append
                        (Message.Text,
@@ -3544,8 +3504,8 @@ package body Pp.Formatting is
                   else
                      Pp_On := True;
                      Last_Pp_Off_On := Src_Tok;
-                     pragma
-                       Assert (Last_Pp_Off_On /= First (Src_Tokns'Access));
+                     pragma Assert
+                       (Last_Pp_Off_On /= First (Src_Tokns'Access));
                   end if;
 
                when Other_Whole_Line_Comment
@@ -3959,22 +3919,18 @@ package body Pp.Formatting is
 
             declare
                LB : Line_Break renames All_LB (Enabled_LBI (Enabled_Cur_Line));
-               pragma
-                 Assert
-                   (if Kind (New_Tok) = Enabled_LB_Token
-                    then LB.Tok = New_Tok);
-               pragma
-                 Assert
-                   (if LB_Tok (LB) = New_Tok
-                    then Kind (New_Tok) = Enabled_LB_Token);
-               pragma
-                 Assert
-                   (if not Partial_GNATPP
-                    then
-                      (if LB_Tok (LB) = Prev (New_Tok)
-                       then
-                         (if not Arg (Cmd, Source_Line_Breaks)
-                          then Kind (Prev (New_Tok)) = Disabled_LB_Token)));
+               pragma Assert
+                 (if Kind (New_Tok) = Enabled_LB_Token then LB.Tok = New_Tok);
+               pragma Assert
+                 (if LB_Tok (LB) = New_Tok
+                  then Kind (New_Tok) = Enabled_LB_Token);
+               pragma Assert
+                 (if not Partial_GNATPP
+                  then
+                    (if LB_Tok (LB) = Prev (New_Tok)
+                     then
+                       (if not Arg (Cmd, Source_Line_Breaks)
+                        then Kind (Prev (New_Tok)) = Disabled_LB_Token)));
             begin
                if LB.Tok = New_Tok then
 
@@ -4233,10 +4189,9 @@ package body Pp.Formatting is
          --  Start of processing for Insert_Comments_And_Blank_Lines
 
       begin
-         pragma
-           Debug
-             (Format_Debug_Output
-                (Lines_Data, "before Insert_Comments_And_Blank_Lines"));
+         pragma Debug
+           (Format_Debug_Output
+              (Lines_Data, "before Insert_Comments_And_Blank_Lines"));
          --  ???At this point, we might need another pass to insert hard line
          --  breaks after end-of-line comments, so they will be indented
          --  properly. Or better yet, insert the EOL comments, with tabs and
@@ -4339,11 +4294,9 @@ package body Pp.Formatting is
                      New_To_Newer ('.');
                      pragma Assert (Sname_83 (New_Tok));
                   end loop;
-                  pragma
-                    Assert
-                      (Disable_Final_Check
-                       or else
-                         Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
+                  pragma Assert
+                    (Disable_Final_Check
+                     or else Kind (Src_Tok) in ';' | EOL_Token | Comment_Kind);
 
                --  Check for "end Some_Name;" --> "end;" case. This only
                --  happens when the --no-end-id switch was given. Here, the
@@ -4366,8 +4319,8 @@ package body Pp.Formatting is
                      Next_ss (Src_Tok);
                      pragma Assert (Kind (Src_Tok) in Ident | String_Lit);
                   end loop;
-                  pragma
-                    Assert (Disable_Final_Check or else Kind (Src_Tok) = ';');
+                  pragma Assert
+                    (Disable_Final_Check or else Kind (Src_Tok) = ';');
 
                --  Check for "private end" --> "end" case, with a possible
                --  comment between "private" and "end".
@@ -4375,10 +4328,9 @@ package body Pp.Formatting is
                elsif Kind (Src_Tok) = Res_Private
                  and then Kind (New_Tok) = Res_End
                then
-                  pragma
-                    Assert
-                      (Disable_Final_Check
-                       or else Kind (Next_Lexeme (Src_Tok)) = Res_End);
+                  pragma Assert
+                    (Disable_Final_Check
+                     or else Kind (Next_Lexeme (Src_Tok)) = Res_End);
                   Insert_Private;
 
                --  Check for "T'((X, Y, Z))" --> "T'(X, Y, Z)" case
@@ -4461,10 +4413,9 @@ package body Pp.Formatting is
                --  in a row.)
 
                elsif Kind (Src_Tok) in EOL_Token then
-                  pragma
-                    Assert
-                      (not Is_Blank_Line (Src_Tok)
-                       or else Arg (Cmd, Source_Line_Breaks));
+                  pragma Assert
+                    (not Is_Blank_Line (Src_Tok)
+                     or else Arg (Cmd, Source_Line_Breaks));
 
                   Next_ss (Src_Tok);
 
@@ -4871,11 +4822,10 @@ package body Pp.Formatting is
             Crt_OP_Count : Natural := 0;
             Crt_CP_Count : Natural := 0;
          begin
-            pragma
-              Assert
-                (Kind (Tok) in Line_Break_Token
-                 and then LB.Enabled
-                 and then not Is_Nil (Crt_Tok));
+            pragma Assert
+              (Kind (Tok) in Line_Break_Token
+               and then LB.Enabled
+               and then not Is_Nil (Crt_Tok));
 
             while not Is_Nil (Crt_Tok) loop
                if Kind (Crt_Tok) = ')' then
@@ -4917,12 +4867,11 @@ package body Pp.Formatting is
 
             --  Returns True if the pattern "Ident/Spaces/'('" is found
          begin
-            pragma
-              Assert
-                (Kind (Tok) in Line_Break_Token
-                 and then LB.Enabled
-                 and then not Is_Nil (Crt_Tok)
-                 and then Kind (Crt_Tok) in Arrow | ',');
+            pragma Assert
+              (Kind (Tok) in Line_Break_Token
+               and then LB.Enabled
+               and then not Is_Nil (Crt_Tok)
+               and then Kind (Crt_Tok) in Arrow | ',');
 
             while not Is_Nil (Crt_Tok) loop
                if Kind (Crt_Tok) = '(' then
@@ -4978,12 +4927,11 @@ package body Pp.Formatting is
             Call_Ident_Tok : Tokn_Cursor := Nil_Tokn_Cursor;
             Count          : Natural := 0;
          begin
-            pragma
-              Assert
-                (Kind (Tok) in Line_Break_Token
-                 and then LB.Enabled
-                 and then not Is_Nil (Crt_Tok)
-                 and then Kind (Crt_Tok) in Arrow | ',');
+            pragma Assert
+              (Kind (Tok) in Line_Break_Token
+               and then LB.Enabled
+               and then not Is_Nil (Crt_Tok)
+               and then Kind (Crt_Tok) in Arrow | ',');
 
             if not Is_Action_Call_Parameter (Tok) then
                return False;
@@ -5707,9 +5655,8 @@ package body Pp.Formatting is
                                  Tab.Col := Max_Col;
                               end if;
                               Tab.Num_Blanks := Max_Col - Tab.Col;
-                              pragma
-                                Assert
-                                  (if Tab.Is_Fake then Tab.Num_Blanks = 0);
+                              pragma Assert
+                                (if Tab.Is_Fake then Tab.Num_Blanks = 0);
 
                               for X_In_Line in
                                 Index_In_Line .. Last_Index (Line)
@@ -5725,9 +5672,8 @@ package body Pp.Formatting is
 
                               pragma Assert (Tab.Col = Max_Col);
 
-                              pragma
-                                Assert
-                                  (if Num_Lines = 1 then Tab.Num_Blanks = 0);
+                              pragma Assert
+                                (if Num_Lines = 1 then Tab.Num_Blanks = 0);
                               --  Because of that fact, we can skip all this
                               --  for 1-line paragraphs.
                            end;
@@ -5756,16 +5702,13 @@ package body Pp.Formatting is
                       (Paragraphs_Maps.Element (All_Paragraphs_Cursor));
 
                   if Num_Lines > 1 then
-                     pragma
-                       Debug
-                         (Put_Paragraph
-                            (Paragraphs_Maps.Element (All_Paragraphs_Cursor)));
-                     pragma
-                       Assert
-                         (Last_Index
-                            (Paragraphs_Maps.Element (All_Paragraphs_Cursor)
-                               (1))
-                          /= 0);
+                     pragma Debug
+                       (Put_Paragraph
+                          (Paragraphs_Maps.Element (All_Paragraphs_Cursor)));
+                     pragma Assert
+                       (Last_Index
+                          (Paragraphs_Maps.Element (All_Paragraphs_Cursor) (1))
+                        /= 0);
 
                      for Index_In_Line in
                        1
@@ -5807,10 +5750,8 @@ package body Pp.Formatting is
                                        Tab.Col := Max_Col;
                                     end if;
                                     Tab.Num_Blanks := Max_Col - Tab.Col;
-                                    pragma
-                                      Assert
-                                        (if Tab.Is_Fake
-                                         then Tab.Num_Blanks = 0);
+                                    pragma Assert
+                                      (if Tab.Is_Fake then Tab.Num_Blanks = 0);
 
                                     for X_In_Line in
                                       Index_In_Line .. Last_Index (Line)
@@ -5828,10 +5769,9 @@ package body Pp.Formatting is
 
                                     pragma Assert (Tab.Col = Max_Col);
 
-                                    pragma
-                                      Assert
-                                        (if Num_Lines = 1
-                                         then Tab.Num_Blanks = 0);
+                                    pragma Assert
+                                      (if Num_Lines = 1
+                                       then Tab.Num_Blanks = 0);
                                     --  Because of that fact, we can skip all
                                     --  this for 1-line paragraphs.
                                  end;
@@ -6061,10 +6001,9 @@ package body Pp.Formatting is
                             Last_Index (Cur_Line_Tabs)
                             = Last_Index (First_Line_Tabs)
                         then
-                           pragma
-                             Debug
-                               (Check_Tokens_Match
-                                  (Cur_Line_Tabs, First_Line_Tabs));
+                           pragma Debug
+                             (Check_Tokens_Match
+                                (Cur_Line_Tabs, First_Line_Tabs));
                         else
                            --  Dbg_Out.Put ("Flush_Para -- parent mismatch\n");
                            Process_Current_Paragraph;
@@ -6222,13 +6161,11 @@ package body Pp.Formatting is
          --  Go through the tabs and set their Num_Blanks field to the
          --  appropriate value. Tabs that are not expanded at all will
          --  have Num_Blanks left equal to zero.
-         pragma
-           Debug
-             (Format_Debug_Output (Lines_Data, "before Calculate_Num_Blanks"));
+         pragma Debug
+           (Format_Debug_Output (Lines_Data, "before Calculate_Num_Blanks"));
          Calculate_Num_Blanks;
-         pragma
-           Debug
-             (Format_Debug_Output (Lines_Data, "after Calculate_Num_Blanks"));
+         pragma Debug
+           (Format_Debug_Output (Lines_Data, "after Calculate_Num_Blanks"));
 
          --  Then do the actual insertions
          Do_Insertions;
