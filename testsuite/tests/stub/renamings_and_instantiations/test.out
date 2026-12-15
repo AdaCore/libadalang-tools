@@ -1,0 +1,14 @@
+gnatstub
+gnatstub: Compilation unit Alias does not require a body
+gnatstub: Compilation unit Pkg_Alias does not require a body
+gnatstub: Compilation unit Gen_Run_Alias does not require a body
+gnatstub: Compilation unit Run_Alias does not require a body
+gnatstub: Compilation unit Pkg does not require a body
+gnatstub: Compilation unit Run_Inst does not require a body
+gnatstub --subunits
+gnatstub: Compilation unit Alias does not require a body
+gnatstub: Compilation unit Pkg_Alias does not require a body
+gnatstub: Compilation unit Gen_Run_Alias does not require a body
+gnatstub: Compilation unit Run_Alias does not require a body
+gnatstub: Compilation unit Pkg does not require a body
+gnatstub: Compilation unit Run_Inst does not require a body

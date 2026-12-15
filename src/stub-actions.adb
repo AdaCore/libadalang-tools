@@ -240,7 +240,7 @@ package body Stub.Actions is
       use Utils.Dbg_Out;
    begin
       case C.Kind is
-         when Child  =>
+         when Child =>
             Put ("Child: \1\n", C.Node.Image);
 
          when Trivia =>
@@ -275,6 +275,16 @@ package body Stub.Actions is
    end Dump;
    pragma Style_Checks (On);
    pragma Warnings (On);
+
+   subtype Proper_Body_Kind is Ada_Body_Node
+   with
+     Static_Predicate =>
+       Proper_Body_Kind
+       in Ada_Subp_Body
+        | Ada_Package_Body
+        | Ada_Task_Body
+        | Ada_Protected_Body;
+   --  Ada_Body_Node also includes declarations such as subprogram renamings.
 
    procedure Generate_File
      (Tool                   : in out Stub_Tool;
@@ -446,7 +456,7 @@ package body Stub.Actions is
 
    begin
       case N.Kind is
-         when Ada_Package_Decl | Ada_Generic_Package_Decl                =>
+         when Ada_Package_Decl | Ada_Generic_Package_Decl =>
             if Has_Elaborate_Body (N) then
                return True;
             end if;
@@ -455,28 +465,29 @@ package body Stub.Actions is
                VP : constant Public_Part := Vis_Part (N);
                PP : constant Private_Part := Priv_Part (N);
             begin
-               return
-                 (not VP.Is_Null and then Recurse (F_Decls (VP)))
+               return (not VP.Is_Null and then Recurse (F_Decls (VP)))
                  or else (not PP.Is_Null and then Recurse (F_Decls (PP)));
             end;
 
          when Ada_Single_Protected_Decl
             | Ada_Protected_Type_Decl
             | Ada_Single_Task_Decl
-            | Ada_Task_Type_Decl                                         =>
+            | Ada_Task_Type_Decl =>
             return True;
 
-         when Ada_Entry_Decl                                             =>
+         when Ada_Entry_Decl =>
             return True;
 
-         when Ada_Subp_Decl                                              =>
+         when Ada_Subp_Decl =>
             --  For a function defined in the public part of a package spec and
             --  implemented in the private part as an expression function,
             --  the P_Next_Part_For_Decl should return a non-null value
             --  and no need to generate a stub for it in the body.
             --  (see ticket for a more detailed use case T619-029)
 
-            if not N.As_Basic_Subp_Decl.P_Next_Part_For_Decl.Is_Null then
+            if not N.As_Basic_Decl.P_Is_Compilation_Unit_Root
+              and then not N.As_Basic_Subp_Decl.P_Next_Part_For_Decl.Is_Null
+            then
                declare
                   Paren_D_Scope : constant Basic_Decl :=
                     N.P_Declarative_Scope.P_Parent_Basic_Decl;
@@ -505,7 +516,7 @@ package body Stub.Actions is
 
             return not N.As_Basic_Subp_Decl.P_Is_Imported;
 
-         when Ada_Generic_Subp_Decl                                      =>
+         when Ada_Generic_Subp_Decl =>
             return not N.As_Generic_Subp_Decl.P_Is_Imported;
 
          when Ada_Incomplete_Type_Decl | Ada_Incomplete_Tagged_Type_Decl =>
@@ -513,7 +524,7 @@ package body Stub.Actions is
 
          --  Because these are handled specially in Walk
 
-         when others                                                     =>
+         when others =>
             return False;
       end case;
    end Needs_Completion;
@@ -555,8 +566,7 @@ package body Stub.Actions is
       --  generate subunits.
 
       Looking_For_Ada_Stubs : constant Boolean :=
-        Root_Node.Kind in Ada_Body_Node
-        and then Root_Node.Kind not in Ada_Body_Stub;
+        Root_Node.Kind in Proper_Body_Kind;
       Parent_Name           : constant W_Str :=
         Get_Parent_Name (Parent_Body_Of_Subunit);
       Root_Node_Name        : constant W_Str :=
@@ -821,10 +831,10 @@ package body Stub.Actions is
             when Ada_Subp_Decl | Ada_Generic_Subp_Decl =>
                Generate_Subp_Body (Decl, Name, Ada_Stub, Level);
 
-            when Ada_Entry_Decl                        =>
+            when Ada_Entry_Decl =>
                Generate_Entry_Body (Decl, Name);
 
-            when others                                =>
+            when others =>
                raise Program_Error;
          end case;
       end Generate_Subp_Or_Entry_Body;
@@ -928,8 +938,7 @@ package body Stub.Actions is
          case Decl.Kind is
             when Ada_Package_Decl
                | Ada_Generic_Package_Decl
-               | Ada_Package_Body_Stub
-            =>
+               | Ada_Package_Body_Stub =>
                Generate_Local_Header (Name, Level);
                Generate_Subunit_Start (Level);
                if Arg (Cmd, Spark_Mode_Off)
@@ -943,8 +952,7 @@ package body Stub.Actions is
 
             when Ada_Single_Protected_Decl
                | Ada_Protected_Type_Decl
-               | Ada_Protected_Body_Stub
-            =>
+               | Ada_Protected_Body_Stub =>
                Generate_Local_Header (Name, Level);
                Generate_Subunit_Start (Level);
                if Arg (Cmd, Spark_Mode_Off)
@@ -970,8 +978,7 @@ package body Stub.Actions is
                end if;
                Generate_Stub_Begin_End (Name, "task");
 
-            when Ada_Subp_Decl | Ada_Generic_Subp_Decl | Ada_Subp_Body_Stub
-            =>
+            when Ada_Subp_Decl | Ada_Generic_Subp_Decl | Ada_Subp_Body_Stub =>
                Generate_Local_Header (Name, Level);
                Generate_Subunit_Start (Level);
                Generate_Subp_Body
@@ -980,20 +987,14 @@ package body Stub.Actions is
                   Ada_Stub => Generating_Ada_Stubs,
                   Level    => Level);
 
-            when Ada_Entry_Decl
-            =>
+            when Ada_Entry_Decl =>
                Generate_Local_Header (Name, Level);
                Generate_Entry_Body (Decl, Name);
 
-            when Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body
-            =>
+            when Proper_Body_Kind =>
                null;
 
-            when others
-            =>
+            when others =>
                raise Program_Error;
          end case;
 
@@ -1005,7 +1006,7 @@ package body Stub.Actions is
             when Ada_Package_Decl
                | Ada_Generic_Package_Decl
                | Ada_Single_Protected_Decl
-               | Ada_Protected_Type_Decl                         =>
+               | Ada_Protected_Type_Decl =>
                if not Vis_Part (Decl).Is_Null then
                   Collect_Local_Decls (F_Decls (Vis_Part (Decl)));
                end if;
@@ -1014,10 +1015,7 @@ package body Stub.Actions is
                   Collect_Local_Decls (F_Decls (Priv_Part (Decl)));
                end if;
 
-            when Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body                              =>
+            when Proper_Body_Kind =>
                Collect_Local_Decls (F_Decls (Body_Decls (Decl)));
 
             when Ada_Package_Body_Stub | Ada_Protected_Body_Stub =>
@@ -1042,10 +1040,10 @@ package body Stub.Actions is
                | Ada_Task_Type_Decl
                | Ada_Entry_Decl
                | Ada_Task_Body_Stub
-               | Ada_Subp_Body_Stub                              =>
+               | Ada_Subp_Body_Stub =>
                null;
 
-            when others                                          =>
+            when others =>
                raise Program_Error;
          end case;
 
@@ -1077,7 +1075,7 @@ package body Stub.Actions is
                   end loop;
                end if;
 
-            when others                                      =>
+            when others =>
                null;
          end case;
 
@@ -1126,13 +1124,10 @@ package body Stub.Actions is
                | Ada_Task_Type_Decl
                | Ada_Task_Body_Stub
                | Ada_Entry_Decl
-               | Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body      =>
+               | Proper_Body_Kind =>
                null;
 
-            when others                  =>
+            when others =>
                raise Program_Error;
          end case;
       end Walk;
@@ -1192,9 +1187,8 @@ package body Stub.Actions is
                        To_UTF8 (LC_Root_Node_Name);
                      --  Root_Node is the stub (in the Ada sense).
                   begin
-                     return
-                       Replace_String
-                         (Root_Node_Name_String, From => ".", To => "-")
+                     return Replace_String
+                              (Root_Node_Name_String, From => ".", To => "-")
                        & ".adb";
                   end;
                else
@@ -1224,9 +1218,8 @@ package body Stub.Actions is
                else Unit_Body);
          begin
             if Project (Arg_File_Info) /= No_Project then
-               pragma
-                 Assert
-                   (Extending_Project (Project (Arg_File_Info)) = No_Project);
+               pragma Assert
+                 (Extending_Project (Project (Arg_File_Info)) = No_Project);
             --  We don't want to modify extended projects
 
             end if;
@@ -1462,7 +1455,7 @@ package body Stub.Actions is
 
                      when Ada_Subp_Decl
                         | Ada_Generic_Subp_Decl
-                        | Ada_Entry_Decl          =>
+                        | Ada_Entry_Decl =>
                         pragma Assert (Subp_Decl.Is_Null);
                         Subp_Decl := Decl;
 
@@ -1472,7 +1465,7 @@ package body Stub.Actions is
                              ("body for " & Decl_Name & " already exists");
                         end if;
 
-                     when others                  =>
+                     when others =>
                         null;
                   end case;
 
@@ -1640,7 +1633,7 @@ package body Stub.Actions is
                when ASCII.LF =>
                   exit;
 
-               when others   =>
+               when others =>
                   null;
             end case;
          end loop;
@@ -1731,45 +1724,27 @@ package body Stub.Actions is
          Print (Unit);
       end if;
 
-      case Root_Node.Kind is
-         when Ada_Subp_Decl
-            | Ada_Generic_Subp_Decl
-            | Ada_Package_Decl
-            | Ada_Generic_Package_Decl
-            | Ada_Generic_Package_Instantiation =>
-
-            --  We used to give the following "cannot have subunits" error for
-            --  these as well, but now we generate the package body containing
-            --  Ada stubs, and then process the body to generate subunits.
-
-            if Root_Node.Kind in Ada_Subp_Decl | Ada_Generic_Subp_Decl
-              and then Arg (Cmd, Subunits)
-            then
-               Cmd_Error ("argument unit cannot have subunits");
-            end if;
-
-            if not Needs_Completion (Root_Node) then
-               Cmd_Error_No_Help
-                 ("Compilation unit "
-                  & To_UTF8 (Full_Name (Get_Def_Name (Root_Node).As_Name))
-                  & " does not require a body");
-            end if;
-
-         when Ada_Body_Node                     =>
-            if not Arg (Cmd, Subunits) then
-               Err_Out.Put
-                 ("\1: input file looks like a body\n",
-                  Utils.Tool_Names.Tool_Name);
-               Cmd_Error_No_Help
-                 ("output file name should be provided because "
-                  & File_Name
-                  & " does not follow GNAT naming rules for "
-                  & "spec files");
-            end if;
-
-         when others                            =>
-            raise Program_Error;
-      end case;
+      if Root_Node.Kind in Proper_Body_Kind then
+         if not Arg (Cmd, Subunits) then
+            Err_Out.Put
+              ("\1: input file looks like a body\n",
+               Utils.Tool_Names.Tool_Name);
+            Cmd_Error_No_Help
+              ("output file name should be provided because "
+               & File_Name
+               & " does not follow GNAT naming rules for "
+               & "spec files");
+         end if;
+      elsif Root_Node.Kind in Ada_Subp_Decl | Ada_Generic_Subp_Decl
+        and then Arg (Cmd, Subunits)
+      then
+         Cmd_Error ("argument unit cannot have subunits");
+      elsif not Needs_Completion (Root_Node) then
+         Cmd_Error_No_Help
+           ("Compilation unit "
+            & To_UTF8 (Full_Name (Get_Def_Name (Root_Node).As_Name))
+            & " does not require a body");
+      end if;
 
       Generate_File
         (Tool,
