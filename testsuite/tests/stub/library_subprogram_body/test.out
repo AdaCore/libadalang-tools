@@ -1,0 +1,3 @@
+gnatstub: the body for p-run.ads already exists; use -f to overwrite it
+try "gnatstub --help" for more information.
+p-run.adb created

@@ -276,6 +276,16 @@ package body Stub.Actions is
    pragma Style_Checks (On);
    pragma Warnings (On);
 
+   subtype Proper_Body_Kind is Ada_Body_Node
+   with
+     Static_Predicate =>
+       Proper_Body_Kind
+       in Ada_Subp_Body
+        | Ada_Package_Body
+        | Ada_Task_Body
+        | Ada_Protected_Body;
+   --  Ada_Body_Node also includes declarations such as subprogram renamings.
+
    procedure Generate_File
      (Tool                   : in out Stub_Tool;
       Cmd                    : Command_Line;
@@ -475,7 +485,9 @@ package body Stub.Actions is
             --  and no need to generate a stub for it in the body.
             --  (see ticket for a more detailed use case T619-029)
 
-            if not N.As_Basic_Subp_Decl.P_Next_Part_For_Decl.Is_Null then
+            if not N.As_Basic_Decl.P_Is_Compilation_Unit_Root
+              and then not N.As_Basic_Subp_Decl.P_Next_Part_For_Decl.Is_Null
+            then
                declare
                   Paren_D_Scope : constant Basic_Decl :=
                     N.P_Declarative_Scope.P_Parent_Basic_Decl;
@@ -554,8 +566,7 @@ package body Stub.Actions is
       --  generate subunits.
 
       Looking_For_Ada_Stubs : constant Boolean :=
-        Root_Node.Kind in Ada_Body_Node
-        and then Root_Node.Kind not in Ada_Body_Stub;
+        Root_Node.Kind in Proper_Body_Kind;
       Parent_Name           : constant W_Str :=
         Get_Parent_Name (Parent_Body_Of_Subunit);
       Root_Node_Name        : constant W_Str :=
@@ -980,10 +991,7 @@ package body Stub.Actions is
                Generate_Local_Header (Name, Level);
                Generate_Entry_Body (Decl, Name);
 
-            when Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body =>
+            when Proper_Body_Kind =>
                null;
 
             when others =>
@@ -1007,10 +1015,7 @@ package body Stub.Actions is
                   Collect_Local_Decls (F_Decls (Priv_Part (Decl)));
                end if;
 
-            when Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body =>
+            when Proper_Body_Kind =>
                Collect_Local_Decls (F_Decls (Body_Decls (Decl)));
 
             when Ada_Package_Body_Stub | Ada_Protected_Body_Stub =>
@@ -1119,10 +1124,7 @@ package body Stub.Actions is
                | Ada_Task_Type_Decl
                | Ada_Task_Body_Stub
                | Ada_Entry_Decl
-               | Ada_Subp_Body
-               | Ada_Package_Body
-               | Ada_Task_Body
-               | Ada_Protected_Body =>
+               | Proper_Body_Kind =>
                null;
 
             when others =>
@@ -1722,45 +1724,27 @@ package body Stub.Actions is
          Print (Unit);
       end if;
 
-      case Root_Node.Kind is
-         when Ada_Subp_Decl
-            | Ada_Generic_Subp_Decl
-            | Ada_Package_Decl
-            | Ada_Generic_Package_Decl
-            | Ada_Generic_Package_Instantiation =>
-
-            --  We used to give the following "cannot have subunits" error for
-            --  these as well, but now we generate the package body containing
-            --  Ada stubs, and then process the body to generate subunits.
-
-            if Root_Node.Kind in Ada_Subp_Decl | Ada_Generic_Subp_Decl
-              and then Arg (Cmd, Subunits)
-            then
-               Cmd_Error ("argument unit cannot have subunits");
-            end if;
-
-            if not Needs_Completion (Root_Node) then
-               Cmd_Error_No_Help
-                 ("Compilation unit "
-                  & To_UTF8 (Full_Name (Get_Def_Name (Root_Node).As_Name))
-                  & " does not require a body");
-            end if;
-
-         when Ada_Body_Node =>
-            if not Arg (Cmd, Subunits) then
-               Err_Out.Put
-                 ("\1: input file looks like a body\n",
-                  Utils.Tool_Names.Tool_Name);
-               Cmd_Error_No_Help
-                 ("output file name should be provided because "
-                  & File_Name
-                  & " does not follow GNAT naming rules for "
-                  & "spec files");
-            end if;
-
-         when others =>
-            raise Program_Error;
-      end case;
+      if Root_Node.Kind in Proper_Body_Kind then
+         if not Arg (Cmd, Subunits) then
+            Err_Out.Put
+              ("\1: input file looks like a body\n",
+               Utils.Tool_Names.Tool_Name);
+            Cmd_Error_No_Help
+              ("output file name should be provided because "
+               & File_Name
+               & " does not follow GNAT naming rules for "
+               & "spec files");
+         end if;
+      elsif Root_Node.Kind in Ada_Subp_Decl | Ada_Generic_Subp_Decl
+        and then Arg (Cmd, Subunits)
+      then
+         Cmd_Error ("argument unit cannot have subunits");
+      elsif not Needs_Completion (Root_Node) then
+         Cmd_Error_No_Help
+           ("Compilation unit "
+            & To_UTF8 (Full_Name (Get_Def_Name (Root_Node).As_Name))
+            & " does not require a body");
+      end if;
 
       Generate_File
         (Tool,
