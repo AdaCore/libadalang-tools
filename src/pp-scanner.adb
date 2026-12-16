@@ -328,8 +328,7 @@ package body Pp.Scanner is
         (if X.Kind in Whole_Line_Comment then X.Num_Lines else 1);
       --  Number of lines in comment
    begin
-      return
-        L * (String'("--")'Length + X.Leading_Blanks)
+      return L * (String'("--")'Length + X.Leading_Blanks)
         --  Each line is missing the "--  ".
         + (L - 1) * (X.Sloc.Col - 1)
         --  All but the first line are missing the spaces before "--".
@@ -382,14 +381,12 @@ package body Pp.Scanner is
             end;
          end if;
 
-         pragma
-           Assert
-             (if K not in EOL_Token | Comment_Kind | Tab_Token
-              then Length (X) = Text_Len);
-         pragma
-           Assert
-             (if K in True_End_Of_Line
-              then Length (X) in 1 | 2 and then Text_Len in 1 | 2);
+         pragma Assert
+           (if K not in EOL_Token | Comment_Kind | Tab_Token
+            then Length (X) = Text_Len);
+         pragma Assert
+           (if K in True_End_Of_Line
+            then Length (X) in 1 | 2 and then Text_Len in 1 | 2);
          --  2 is for CR/LF
          if Check_Comment_Length and then K in Comment_Kind then
             declare
@@ -411,12 +408,11 @@ package body Pp.Scanner is
                  + Text_Len -- Text includes the intermediate NL characters
                  - 1; -- for the extra NL at the end
             begin
-               pragma
-                 Assert
-                   (Length (X)
-                    in Expected_Len
-                     | Expected_Len + (L - 1)
-                     | Expected_Len_With_Tabs);
+               pragma Assert
+                 (Length (X)
+                  in Expected_Len
+                   | Expected_Len + (L - 1)
+                   | Expected_Len_With_Tabs);
 
                --  The (L - 1) is in case the source has CRLF line endings;
                --  Text does not include the intermediate CR characters.
@@ -596,10 +592,9 @@ package body Pp.Scanner is
    function Is_Header_Comment (Tkn : Token) return Boolean is
       Tkn_Txt : constant W_Str := To_W_Str (Text (Tkn));
    begin
-      return
-        (Tkn_Txt'Length >= 2
-         and then Tkn_Txt (Tkn_Txt'Last) = '-'
-         and then Tkn_Txt (Tkn_Txt'Last - 1) = '-')
+      return (Tkn_Txt'Length >= 2
+              and then Tkn_Txt (Tkn_Txt'Last) = '-'
+              and then Tkn_Txt (Tkn_Txt'Last - 1) = '-')
         or else
           (Tkn_Txt'Length >= 3
            and then Tkn_Txt (Tkn_Txt'Last) = NL
@@ -615,8 +610,7 @@ package body Pp.Scanner is
       Token_Text : constant W_Str := To_W_Str (Text (Token));
 
    begin
-      return
-        Token_Text'Length = 0
+      return Token_Text'Length = 0
         or else
           ((for all J in Token_Text'First .. Token_Text'Last - 1 =>
               Token_Text (J) = ' ')
@@ -892,8 +886,7 @@ package body Pp.Scanner is
 
    function Tokens_Require_Space (X, Y : Tokn_Cursor) return Boolean is
    begin
-      return
-        Kind (X) in Ident | Reserved_Word
+      return Kind (X) in Ident | Reserved_Word
         and then Kind (Y) in Ident | Reserved_Word | Numeric_Literal;
    end Tokens_Require_Space;
 
@@ -1470,9 +1463,8 @@ package body Pp.Scanner is
                      in Ident | String_Lit | Res_Access | Res_All | ')' | '!'
                   then
                      --  it's a tick
-                     pragma
-                       Assert
-                         (if Preceding_Lexeme = '!' then Lang = Template_Lang);
+                     pragma Assert
+                       (if Preceding_Lexeme = '!' then Lang = Template_Lang);
                      Tok := (Kind => ''', Sloc => Tok.Sloc);
                   else
                      --  it's a character literal
@@ -1677,10 +1669,9 @@ package body Pp.Scanner is
          end if;
 
          Tok.Sloc.Last := Cur_First - 1;
-         pragma
-           Assert
-             (if Tok.Kind in Whole_Line_Comment
-              then Tok.Width = Tok.Sloc.Last - Tok.Sloc.First + 1);
+         pragma Assert
+           (if Tok.Kind in Whole_Line_Comment
+            then Tok.Width = Tok.Sloc.Last - Tok.Sloc.First + 1);
 
          pragma Assert (Tok.Kind /= Nil);
       end Get_Tokn;
@@ -1753,22 +1744,20 @@ package body Pp.Scanner is
                --  an assertion failure. However, this might cause some
                --  additional linebreaks to be added.
 
-               pragma
-                 Assert
-                   (case Tok.Kind is
-                      when Comment_Kind  => True,
-                      when EOL_Token     =>
-                        Inp
-                        in [1 => W_LF]
-                         | [W_CR, W_LF]
-                         | [1 => W_FF]
-                         | [1 => W_VT]
-                         | [1 => W_CR]
-                        and then
-                          Outp in [1 => NL] | [1 => W_CR] | [W_CR, W_LF],
-                      when Reserved_Word => To_Lower (Inp) = Outp,
-                      when Tab_Token     => True,
-                      when others        => Inp = Outp);
+               pragma Assert
+                 (case Tok.Kind is
+                    when Comment_Kind  => True,
+                    when EOL_Token     =>
+                      Inp
+                      in [1 => W_LF]
+                       | [W_CR, W_LF]
+                       | [1 => W_FF]
+                       | [1 => W_VT]
+                       | [1 => W_CR]
+                      and then Outp in [1 => NL] | [1 => W_CR] | [W_CR, W_LF],
+                    when Reserved_Word => To_Lower (Inp) = Outp,
+                    when Tab_Token     => True,
+                    when others        => Inp = Outp);
             end;
          end if;
       end Append_To_Result;
@@ -2043,10 +2032,9 @@ package body Pp.Scanner is
          raise Program_Error;
       end if;
 
-      pragma
-        Assert
-          (if XX.Kind not in Comment_Kind
-           then Length (XX) = To_W_Str (Text (XX))'Length);
+      pragma Assert
+        (if XX.Kind not in Comment_Kind
+         then Length (XX) = To_W_Str (Text (XX))'Length);
    end Check_Same_Token;
 
    procedure Check_Same_Tokens

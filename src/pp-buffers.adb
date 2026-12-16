@@ -141,11 +141,10 @@ package body Pp.Buffers is
    function Cur (Buf : Buffer) return W_Char is
    begin
       return Result : constant W_Char := Buf.Cur_Char do
-         pragma
-           Assert
-             (if Buf.From_First > Last_Index (Buf.From)
-              then Result = W_NUL
-              else Result = Buf.From (Buf.From_First));
+         pragma Assert
+           (if Buf.From_First > Last_Index (Buf.From)
+            then Result = W_NUL
+            else Result = Buf.From (Buf.From_First));
       end return;
    end Cur;
 
@@ -298,16 +297,14 @@ package body Pp.Buffers is
                Rec  : Marker_Rec renames Buf.Markers (Mark);
 
             begin
-               pragma
-                 Assert
-                   (Rec.Position
-                    in Buf.From_First + 1 .. Last_Index (Buf.From) + 1);
+               pragma Assert
+                 (Rec.Position
+                  in Buf.From_First + 1 .. Last_Index (Buf.From) + 1);
             end;
 
          else
-            pragma
-              Assert
-                (Buf.From_Markers_First = Last_Index (Buf.From_Markers) + 1);
+            pragma Assert
+              (Buf.From_Markers_First = Last_Index (Buf.From_Markers) + 1);
          end if;
       end Assert;
 
@@ -461,8 +458,8 @@ package body Pp.Buffers is
 
    function Last_Position (Buf : Buffer) return Natural is
    begin
-      return
-        Last_Index (Buf.To) + (Last_Index (Buf.From) - Buf.From_First + 1);
+      return Last_Index (Buf.To)
+        + (Last_Index (Buf.From) - Buf.From_First + 1);
    end Last_Position;
 
    function Lookahead (Buf : Buffer; Offset : Positive := 1) return W_Char is
@@ -566,9 +563,8 @@ package body Pp.Buffers is
       pragma Assert (C /= W_HT);
    begin
       pragma Assert (At_End (Buf));
-      pragma
-        Assert
-          (Is_Empty (Buf.To_Markers) and then Is_Empty (Buf.From_Markers));
+      pragma Assert
+        (Is_Empty (Buf.To_Markers) and then Is_Empty (Buf.From_Markers));
 
       if Include_Trailing_Spaces then
          Buf.Cur_Column := Buf.Cur_Column + 1;
@@ -701,10 +697,9 @@ package body Pp.Buffers is
       pragma Assert (not At_End (Buf));
       Buf.From (Buf.From_First) := C;
       Buf.Cur_Char := C;
-      pragma
-        Assert -- no trailing blanks
-          (if C = NL
-           then (Is_Empty (Buf.To) or else Last_Element (Buf.To) /= ' '));
+      pragma Assert -- no trailing blanks
+        (if C = NL
+         then (Is_Empty (Buf.To) or else Last_Element (Buf.To) /= ' '));
 
       --  No need to adjust Buf.Cur_Column
    end Replace_Cur;
@@ -712,12 +707,11 @@ package body Pp.Buffers is
    procedure Replace_Previous (Buf : in out Buffer; C : W_Char) is
    begin
       Buf.To (Last_Index (Buf.To)) := C;
-      pragma
-        Assert -- no trailing blanks
-          (if C = NL
-           then
-             (Last_Index (Buf.To) = 1
-              or else Buf.To (Last_Index (Buf.To) - 1) /= ' '));
+      pragma Assert -- no trailing blanks
+        (if C = NL
+         then
+           (Last_Index (Buf.To) = 1
+            or else Buf.To (Last_Index (Buf.To) - 1) /= ' '));
    end Replace_Previous;
 
    procedure Reset (Buf : in out Buffer) is
@@ -728,8 +722,8 @@ package body Pp.Buffers is
       if Buf.From_Markers_First = Last_Index (Buf.From_Markers) then
          Move_Forward (Buf);
       end if;
-      pragma
-        Assert (Buf.From_Markers_First = Last_Index (Buf.From_Markers) + 1);
+      pragma Assert
+        (Buf.From_Markers_First = Last_Index (Buf.From_Markers) + 1);
 
       Move (Target => Buf.From, Source => Buf.To);
       pragma Assert (Is_Empty (Buf.To));
@@ -780,11 +774,10 @@ package body Pp.Buffers is
       begin
          if False then
             --  Too slow, but we keep it for documentation
-            pragma
-              Assert
-                (Result
-                 = To_W_Str (Buf)
-                     (Position (Buf, First) .. Position (Buf, Last) - 1));
+            pragma Assert
+              (Result
+               = To_W_Str (Buf)
+                   (Position (Buf, First) .. Position (Buf, Last) - 1));
          end if;
          return Result;
       end;

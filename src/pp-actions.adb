@@ -365,10 +365,9 @@ package body Pp.Actions is
       pragma Assert (Environment.Initial_Dir = Current_Directory);
       if Mimic_gcc (Cmd) then
          pragma Assert (False);
-         pragma
-           Assert
-             (Directories.Exists (File_Name_File_Name.all),
-              File_Name_File_Name.all & " not found");
+         pragma Assert
+           (Directories.Exists (File_Name_File_Name.all),
+            File_Name_File_Name.all & " not found");
       else
          File_Name_File_Name :=
            new String'
@@ -1942,8 +1941,8 @@ package body Pp.Actions is
          if Expr_Function_Sep_Is then
             return Result : constant Str_Template := Str_Template (T2_Expr_F)
             do
-               pragma
-                 Assert (if Expr_Function_Sep_Is then W_Str (Result) /= T);
+               pragma Assert
+                 (if Expr_Function_Sep_Is then W_Str (Result) /= T);
             end return;
          end if;
 
@@ -2197,14 +2196,13 @@ package body Pp.Actions is
             begin
                if Result.Kind = Opt_Subtree_Or_List then
                   for X of Result.Between.Instructions.all loop
-                     pragma
-                       Assert
-                         (X.Kind
-                          in Hard_Break
-                           | Hard_Break_No_Comment
-                           | Soft_Break
-                           | Tab
-                           | Verbatim);
+                     pragma Assert
+                       (X.Kind
+                        in Hard_Break
+                         | Hard_Break_No_Comment
+                         | Soft_Break
+                         | Tab
+                         | Verbatim);
                   end loop;
                end if;
             end Check_Between;
@@ -2446,10 +2444,9 @@ package body Pp.Actions is
 
          for K in Ada_Tree_Kind loop
             if Str_Subp_Decl_With_Hard_Breaks_Alt_Table (K) = null then
-               pragma
-                 Assert
-                   (Tok_Subp_Decl_With_Hard_Breaks_Alt_Table (K).Instructions
-                    = null);
+               pragma Assert
+                 (Tok_Subp_Decl_With_Hard_Breaks_Alt_Table (K).Instructions
+                  = null);
             else
                Tok_Subp_Decl_With_Hard_Breaks_Alt_Table (K) :=
                  Compile_To_Instructions
@@ -2647,10 +2644,9 @@ package body Pp.Actions is
                         when '!' | '?' =>
                            if J < T'Last and then T (J + 1) in '1' .. '9' then
                               pragma Warnings (Off, "if it is invalid");
-                              pragma
-                                Assert
-                                  (Query_Index (Char_To_Digit (T (J + 1)))
-                                   in Constrained_Query_Count);
+                              pragma Assert
+                                (Query_Index (Char_To_Digit (T (J + 1)))
+                                 in Constrained_Query_Count);
                               pragma Warnings (On, "if it is invalid");
                            else
                               Subtree_Count := Subtree_Count + 1;
@@ -3170,14 +3166,13 @@ package body Pp.Actions is
       --  Indent by the given number of columns. Negative Amount for "outdent".
 
       procedure Indent (Amount : Integer) is
-         pragma
-           Assert
-             (abs Amount
-              in 0
-               | 1
-               | PP_Indentation (Cmd)
-               | PP_Indent_Continuation (Cmd)
-               | Lines_Data.Initial_Indentation);
+         pragma Assert
+           (abs Amount
+            in 0
+             | 1
+             | PP_Indentation (Cmd)
+             | PP_Indent_Continuation (Cmd)
+             | Lines_Data.Initial_Indentation);
          Last_LBI : constant Line_Break_Index := All_LBI (Last (All_LBI));
          Last_LB  : Line_Break renames All_LB (Last_LBI);
       begin
@@ -3448,21 +3443,20 @@ package body Pp.Actions is
             Index_In_Line      : Tab_Index_In_Line;
             Is_Insertion_Point : Boolean)
          is
-            pragma
-              Assert
-                (Token_Text
-                 in Name_Tab_Insertion_Point
-                  | Name_With
-                  | Name_Use
-                  | Name_Tab_In_Out
-                  | Name_Assign
-                  | Name_Colon
-                  | Name_Arrow
-                  | Name_Bar
-                  | Name_At
-                  | Name_Range
-                  | Name_Dot_Dot
-                  | Name_R_Sq);
+            pragma Assert
+              (Token_Text
+               in Name_Tab_Insertion_Point
+                | Name_With
+                | Name_Use
+                | Name_Tab_In_Out
+                | Name_Assign
+                | Name_Colon
+                | Name_Arrow
+                | Name_Bar
+                | Name_At
+                | Name_Range
+                | Name_Dot_Dot
+                | Name_R_Sq);
 
             Pa : Ada_Tree_Base := Parent;
             Tr : Ada_Tree_Base := Tree;
@@ -3490,13 +3484,11 @@ package body Pp.Actions is
                     and then Tb.Parent = Pa
                   then
                      pragma Assert (Tb.Token = Token_Text);
-                     pragma
-                       Assert
-                         ((Token_Text = Name_Assign
-                           and then Index_In_Line in 2 | 4)
-                          or else
-                            (Token_Text = Name_Use
-                             and then Index_In_Line = 2));
+                     pragma Assert
+                       ((Token_Text = Name_Assign
+                         and then Index_In_Line in 2 | 4)
+                        or else
+                          (Token_Text = Name_Use and then Index_In_Line = 2));
                      pragma Assert (not Is_Insertion_Point);
                      pragma Assert (not Tb.Deleted);
                      Tb.Deleted := True;
@@ -3696,9 +3688,9 @@ package body Pp.Actions is
 
                   function Has_Prefix (X, Y : Ada_Tree) return Boolean is
                   begin
-                     return
-                       Has_Prefix
-                         (L_Full_Name (X.As_Name), L_Full_Name (Y.As_Name));
+                     return Has_Prefix
+                              (L_Full_Name (X.As_Name),
+                               L_Full_Name (Y.As_Name));
                   end Has_Prefix;
 
                   function Use_Same_Line return Boolean is
@@ -3749,9 +3741,8 @@ package body Pp.Actions is
                   end Use_Same_Line;
 
                begin
-                  pragma
-                    Assert
-                      (Tree.Kind not in Ada_If_Stmt | Ada_Elsif_Stmt_Part);
+                  pragma Assert
+                    (Tree.Kind not in Ada_If_Stmt | Ada_Elsif_Stmt_Part);
                   --  No need for If_Stmt_Check here
 
                   declare
@@ -3791,10 +3782,9 @@ package body Pp.Actions is
                            use Alternative_Templates;
 
                            Same_Line : constant Boolean := Use_Same_Line;
-                           pragma
-                             Assert
-                               (if Same_Line
-                                then Between = Tok_Alt_Table (LB_Alt));
+                           pragma Assert
+                             (if Same_Line
+                              then Between = Tok_Alt_Table (LB_Alt));
                            Tween     : constant Tok_Template :=
                              (if Same_Line
                               then
@@ -3906,9 +3896,8 @@ package body Pp.Actions is
                      when others =>
                         Interpret_Template
                           (Inst.Pre, Subtrees => Empty_Tree_Array);
-                        pragma
-                          Assert
-                            (Kind not in Ada_If_Stmt | Ada_Elsif_Stmt_Part);
+                        pragma Assert
+                          (Kind not in Ada_If_Stmt | Ada_Elsif_Stmt_Part);
                         --  No need for If_Stmt_Check here
                         Subtree_To_Ada
                           (Subt, New_Level (Cur_Level, TT), Subtree_Index);
@@ -3957,12 +3946,11 @@ package body Pp.Actions is
                   elsif Tree.Kind = Ada_With_Clause then
                      return Name_With;
                   elsif Inst_Index = TT.Instructions'Last then
-                     pragma
-                       Assert
-                         (Tree.Kind
-                          in Ada_Param_Spec
-                           | Ada_Object_Decl
-                           | Ada_Extended_Return_Stmt_Object_Decl);
+                     pragma Assert
+                       (Tree.Kind
+                        in Ada_Param_Spec
+                         | Ada_Object_Decl
+                         | Ada_Extended_Return_Stmt_Object_Decl);
                      return Name_Tab_In_Out;
 
                   --  Except for the above special cases, we return
@@ -4014,9 +4002,8 @@ package body Pp.Actions is
 
                --  Return True if the next subtree is to be treated as verical
 
-               return
-                 (Arg (Cmd, Vertical_Case_Alternatives)
-                  and then Next_Subtree.Kind = Ada_Case_Expr)
+               return (Arg (Cmd, Vertical_Case_Alternatives)
+                       and then Next_Subtree.Kind = Ada_Case_Expr)
                  or else Is_Vertical_Aggregate (Next_Subtree);
             end Treat_Soft_Break_As_Hard;
 
@@ -4137,9 +4124,8 @@ package body Pp.Actions is
                Inst_Index := Inst_Index + 1;
             end loop;
 
-            pragma
-              Assert
-                (Used = [Subtrees_Index => True], "Not all used: " & Kind'Img);
+            pragma Assert
+              (Used = [Subtrees_Index => True], "Not all used: " & Kind'Img);
          end Interpret_Template;
 
          use Alternative_Templates;
@@ -4305,10 +4291,9 @@ package body Pp.Actions is
                            declare
                               Outer_Agg : constant Ada_Tree :=
                                 X.Parent.Parent.Parent;
-                              pragma
-                                Assert
-                                  (Outer_Agg.Kind
-                                   in Ada_Aggregate | Ada_Bracket_Aggregate);
+                              pragma Assert
+                                (Outer_Agg.Kind
+                                 in Ada_Aggregate | Ada_Bracket_Aggregate);
                            begin
                               if Is_Vertical_Aggregate (Outer_Agg) then
                                  Result := True;
@@ -4356,10 +4341,9 @@ package body Pp.Actions is
                            declare
                               Outer_Agg : constant Ada_Tree :=
                                 X.Parent.Parent.Parent;
-                              pragma
-                                Assert
-                                  (Outer_Agg.Kind
-                                   in Ada_Aggregate | Ada_Bracket_Aggregate);
+                              pragma Assert
+                                (Outer_Agg.Kind
+                                 in Ada_Aggregate | Ada_Bracket_Aggregate);
                            begin
                               if Is_Vertical_Aggregate (Outer_Agg) then
                                  Result := True;
@@ -4483,10 +4467,9 @@ package body Pp.Actions is
             --     Thing   at 0 range   0 ..  127;
             --     Thing_2 at 0 range 128 .. 1023;
 
-            pragma
-              Assert
-                (Subtree (Tree, 3).As_Range_Spec.F_Range.As_Bin_Op.F_Op
-                 = Ada_Op_Double_Dot);
+            pragma Assert
+              (Subtree (Tree, 3).As_Range_Spec.F_Range.As_Bin_Op.F_Op
+               = Ada_Op_Double_Dot);
             R     : constant Ada_Tree :=
               Subtree (Tree, 3).As_Range_Spec.F_Range.As_Ada_Node;
             Subts : constant Ada_Tree_Array :=
@@ -4959,12 +4942,11 @@ package body Pp.Actions is
          begin
             if Root = Tree and then Partial_GNATPP then
                --  This is a partial format of an Ada_Node_List
-               pragma
-                 Assert
-                   (Tree.Parent.Kind
-                    in Ada_Handled_Stmts_Range
-                     | Ada_Declarative_Part_Range
-                     | Ada_Base_Loop_Stmt);
+               pragma Assert
+                 (Tree.Parent.Kind
+                  in Ada_Handled_Stmts_Range
+                   | Ada_Declarative_Part_Range
+                   | Ada_Base_Loop_Stmt);
             else
                pragma Assert (Start_Child_Index = 0 and End_Child_Index = 0);
             end if;
@@ -5087,8 +5069,8 @@ package body Pp.Actions is
                            Frac_First := Int_Last + 2; -- skip '.'
                            Frac_Last :=
                              Last_Digit (Frac_First, Based => Sharp /= 0);
-                           pragma
-                             Assert (S (Int_Last + 1 .. Frac_First - 1) = ".");
+                           pragma Assert
+                             (S (Int_Last + 1 .. Frac_First - 1) = ".");
                            Append (V, ".");
                            Put_With_Underscores
                              (S (Frac_First .. Frac_Last),
@@ -5555,8 +5537,7 @@ package body Pp.Actions is
                First : constant Text_Type :=
                  (if Full'Length = 0 then "" else To_Text (Full (1)));
             begin
-               return
-                 First
+               return First
                  in "standard" | "ada" | "system" | "interfaces" | "gnat";
             end;
          exception
@@ -6430,8 +6411,8 @@ package body Pp.Actions is
             --  can also happen if the exception handler at the end of
             --  Tree_To_Ada is executed.
 
-            pragma
-              Assert (if Output_Mode not in Replace_Modes then Output_Written);
+            pragma Assert
+              (if Output_Mode not in Replace_Modes then Output_Written);
             if not Output_Written then
                return;
             end if;

@@ -97,8 +97,7 @@ package body Laltools.Common is
 
       function Is_Word_Delimiter (C : Wide_Wide_Character) return Boolean is
       begin
-         return
-           not Ada.Wide_Wide_Characters.Handling.Is_Alphanumeric (C)
+         return not Ada.Wide_Wide_Characters.Handling.Is_Alphanumeric (C)
            and then C /= '_';
       end Is_Word_Delimiter;
 
@@ -539,8 +538,11 @@ package body Laltools.Common is
         and then
           Node.As_Basic_Decl.P_Subp_Spec_Or_Null.Kind in Ada_Subp_Spec_Range
       then
-         return
-           Node.As_Basic_Decl.P_Subp_Spec_Or_Null.As_Subp_Spec.F_Subp_Params;
+         return Node
+                  .As_Basic_Decl
+                  .P_Subp_Spec_Or_Null
+                  .As_Subp_Spec
+                  .F_Subp_Params;
       end if;
 
       --  Check for Entry_Decl / Accept_Stmt / Entry_Body
@@ -1411,11 +1413,10 @@ package body Laltools.Common is
          --  tt is safe to create a start Source_Location with column
          --  1 because we confirmed that Header_Start_Token is a whole line
          --  comment.
-         return
-           Make_Range
-             (Source_Location'
-                (Sloc_Range (Data (Header_Start_Token)).Start_Line, 1),
-              End_Sloc (Sloc_Range (Data (Header_End_Token))));
+         return Make_Range
+                  (Source_Location'
+                     (Sloc_Range (Data (Header_Start_Token)).Start_Line, 1),
+                   End_Sloc (Sloc_Range (Data (Header_End_Token))));
       end;
    end Get_Basic_Decl_Header_SLOC_Range;
 
@@ -2463,8 +2464,7 @@ package body Laltools.Common is
                then ""
                else Ada.Wide_Wide_Characters.Handling.To_Lower (Sibling.Text));
          begin
-            return
-              Text = "access"
+            return Text = "access"
               or else Text = "unrestricted_access"
               or else Text = "unchecked_access"
               or else Text = "address";
@@ -2482,8 +2482,7 @@ package body Laltools.Common is
       Trace     : GNATCOLL.Traces.Trace_Handle;
       Imprecise : in out Ref_Result_Kind) return Boolean is
    begin
-      return
-        Node.As_Ada_Node /= No_Ada_Node
+      return Node.As_Ada_Node /= No_Ada_Node
         and then Node.Kind in Ada_Name
         and then Node.As_Name.P_Is_Call
         and then Node.Kind = Ada_Identifier
@@ -2594,8 +2593,7 @@ package body Laltools.Common is
    is
       Parents : constant Ada_Node_Array := Definition.Parents;
    begin
-      return
-        Parents'Length > 2
+      return Parents'Length > 2
         and then
           Parents (Parents'First + 2).Kind
           in Ada_Abstract_Subp_Decl
@@ -2621,8 +2619,7 @@ package body Laltools.Common is
       if Node.As_Ada_Node /= No_Ada_Node and then Node.Kind in Ada_Name then
          Definition :=
            Laltools.Common.Resolve_Name (Node.As_Name, Trace, Imprecise);
-         return
-           Definition /= No_Defining_Name
+         return Definition /= No_Defining_Name
            and then Definition.P_Basic_Decl.Kind = Ada_Enum_Literal_Decl;
       end if;
 
@@ -2638,8 +2635,7 @@ package body Laltools.Common is
         Get_Node_As_Name (Node.As_Ada_Node);
    begin
       --  Only consider renamable if a precise definition is found
-      return
-        Node_Name /= No_Name
+      return Node_Name /= No_Name
         and then
           (Node_Name.P_Is_Defining
            or else

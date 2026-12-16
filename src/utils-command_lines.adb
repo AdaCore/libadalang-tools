@@ -822,8 +822,8 @@ package body Utils.Command_Lines is
          --  argument of 123).
 
          for Switch1 in Descriptor.Allowed_Switches'Range loop
-            pragma
-              Assert (Descriptor.Allowed_Switches (Switch1).Kind /= No_Such);
+            pragma Assert
+              (Descriptor.Allowed_Switches (Switch1).Kind /= No_Such);
 
             for Switch2 in Descriptor.Allowed_Switches'Range loop
                if Switch1 /= Switch2
@@ -1074,11 +1074,10 @@ package body Utils.Command_Lines is
                   --  Split out the "arg" part.
 
                   else
-                     pragma
-                       Assert
-                         (Has_Prefix
-                            (Replace_String (Text, "_", "-"),
-                             Prefix => Replace_String (Allowed, "_", "-")));
+                     pragma Assert
+                       (Has_Prefix
+                          (Replace_String (Text, "_", "-"),
+                           Prefix => Replace_String (Allowed, "_", "-")));
 
                      if Text (Allowed'Length + 1) = '=' then
                         First := Allowed'Length + 2;

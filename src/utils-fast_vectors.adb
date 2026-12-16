@@ -337,10 +337,9 @@ package body Utils.Fast_Vectors is
          begin
             J := Target.Last;
             while Source.Last >= Index_Type'First loop
-               pragma
-                 Assert
-                   (Source.Last <= Index_Type'First
-                    or else not (SA (Source.Last) < SA (Source.Last - 1)));
+               pragma Assert
+                 (Source.Last <= Index_Type'First
+                  or else not (SA (Source.Last) < SA (Source.Last - 1)));
 
                if I < Index_Type'First then
                   TA (Index_Type'First .. J) :=
@@ -350,9 +349,8 @@ package body Utils.Fast_Vectors is
                   return;
                end if;
 
-               pragma
-                 Assert
-                   (I <= Index_Type'First or else not (TA (I) < TA (I - 1)));
+               pragma Assert
+                 (I <= Index_Type'First or else not (TA (I) < TA (I - 1)));
 
                if SA (Source.Last) < TA (I) then
                   TA (J) := TA (I);

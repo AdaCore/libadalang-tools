@@ -777,8 +777,7 @@ package body METRICS.Actions is
             declare
                Outer_Unit : constant Ada_Node := Get_Outer_Unit (Node);
             begin
-               return
-                 Has_Complexity_Metrics (Outer_Unit, Ignore_Assertions)
+               return Has_Complexity_Metrics (Outer_Unit, Ignore_Assertions)
                  or else
                    Kind (Outer_Unit)
                    in Ada_Package_Decl
@@ -916,11 +915,10 @@ package body METRICS.Actions is
       --  "generic package".
       use Ada.Characters.Handling;
    begin
-      return
-        Replace_String
-          (Strip_Suffix (To_Lower (Kind'Img), Suffix => "_knd"),
-           From => "_",
-           To   => " ");
+      return Replace_String
+               (Strip_Suffix (To_Lower (Kind'Img), Suffix => "_knd"),
+                From => "_",
+                To   => " ");
    end Fine_Kind_String;
 
    function Fine_Kind_String_For_Header (M : Metrix) return String is
@@ -946,8 +944,7 @@ package body METRICS.Actions is
       declare
          P : constant Ada_Node := Parent (Node);
       begin
-         return
-           Kind (P) = Ada_Library_Item
+         return Kind (P) = Ada_Library_Item
            and then P.As_Library_Item.F_Has_Private;
       end;
    end Is_Private;
@@ -998,9 +995,8 @@ package body METRICS.Actions is
             return "IN OUT parameters";
 
          when others =>
-            return
-              Replace_String
-                (XML_Metric_Name_String (Metric), From => "_", To => " ");
+            return Replace_String
+                     (XML_Metric_Name_String (Metric), From => "_", To => " ");
       end case;
    end Metric_Name_String;
 
@@ -1063,19 +1059,17 @@ package body METRICS.Actions is
             return Depth in 1 | 2;
 
          when All_Subprograms =>
-            return
-              (Depth = 3
-               and then
-                 M.Kind
-                 in Ada_Package_Body
-                  | Ada_Subp_Body
-                  | Ada_Task_Body
-                  | Ada_Protected_Body)
+            return (Depth = 3
+                    and then
+                      M.Kind
+                      in Ada_Package_Body
+                       | Ada_Subp_Body
+                       | Ada_Task_Body
+                       | Ada_Protected_Body)
               or else (XML and then Depth = 1);
 
          when All_Types | Public_Types =>
-            return
-              (Depth = 3 or else (XML and then Depth = 1))
+            return (Depth = 3 or else (XML and then Depth = 1))
               and then M.Vals (Metric) > 0;
 
          when Private_Types =>
@@ -1138,8 +1132,7 @@ package body METRICS.Actions is
             return False;
 
          when In_Parameters | Out_Parameters | In_Out_Parameters =>
-            return
-              M.Vals (Param_Number) > 0
+            return M.Vals (Param_Number) > 0
               and then
                 Should_Print (Param_Number, Metrics_To_Compute, M, Depth, XML);
 
@@ -1160,8 +1153,7 @@ package body METRICS.Actions is
             return XML and Depth = 1;
 
          when Extra_Exit_Points =>
-            return
-              M.Kind in Ada_Subp_Body | Ada_Task_Body | Ada_Entry_Body
+            return M.Kind in Ada_Subp_Body | Ada_Task_Body | Ada_Entry_Body
               or else
                 (M.Kind = Ada_Package_Body
                  and then M.Statements_Sloc /= Slocs.No_Source_Location_Range);
@@ -1263,8 +1255,7 @@ package body METRICS.Actions is
             Img              : constant String := Fixed (Av)'Img;
          begin
             pragma Assert (Img'First = 1 and then Img (1) = ' ');
-            return
-              (if XML or else Metric = Lines_Average then "" else " ")
+            return (if XML or else Metric = Lines_Average then "" else " ")
               & Img (2 .. Img'Last);
          end;
 
@@ -2698,9 +2689,8 @@ package body METRICS.Actions is
 
       begin
          if Xml_Virtual_File.Has_Suffix (+Xml) then
-            return
-              Create_From_UTF8
-                (Replace_String (Normalized_Xml_Path, Xml, Xsd));
+            return Create_From_UTF8
+                     (Replace_String (Normalized_Xml_Path, Xml, Xsd));
          else
             return Create_From_UTF8 (Normalized_Xml_Path & Xsd);
          end if;
@@ -2752,11 +2742,10 @@ package body METRICS.Actions is
       --  Start of processing for Final
 
    begin
-      pragma
-        Assert
-          (Global_M.Vals (Complexity_Cyclomatic)
-           = Global_M.Vals (Complexity_Statement)
-             + Global_M.Vals (Complexity_Expression));
+      pragma Assert
+        (Global_M.Vals (Complexity_Cyclomatic)
+         = Global_M.Vals (Complexity_Statement)
+           + Global_M.Vals (Complexity_Expression));
 
       --  We're done with Metrix_Stack at this point. Printing uses the tree
       --  formed by Submetrix.
@@ -4176,10 +4165,9 @@ package body METRICS.Actions is
 
          --  Declarations
 
-         pragma
-           Assert
-             (if Kind (Node) = Ada_Generic_Package_Internal
-              then Kind (Parent (Node)) = Ada_Generic_Package_Decl);
+         pragma Assert
+           (if Kind (Node) = Ada_Generic_Package_Internal
+            then Kind (Parent (Node)) = Ada_Generic_Package_Decl);
 
          if Kind (Node) in Ada_Basic_Decl | Ada_Entry_Index_Spec
            and then
@@ -4296,13 +4284,12 @@ package body METRICS.Actions is
              | Ada_Generic_Package_Instantiation
              | Ada_Generic_Subp_Instantiation
          then
-            pragma
-              Assert
-                (M.Vals (Construct_Nesting) = 0
-                 or else
-                   Kind (Node)
-                   in Ada_Generic_Package_Instantiation
-                    | Ada_Generic_Subp_Instantiation);
+            pragma Assert
+              (M.Vals (Construct_Nesting) = 0
+               or else
+                 Kind (Node)
+                 in Ada_Generic_Package_Instantiation
+                  | Ada_Generic_Subp_Instantiation);
             if M.Vals (Construct_Nesting) = 0 then
                M.Vals (Construct_Nesting) := 1;
             end if;
@@ -4573,8 +4560,8 @@ package body METRICS.Actions is
                declare
                   K : constant Token_Kind := Kind (Data (Trivium.Trivia));
                begin
-                  pragma
-                    Assert (K in Ada_Comment | Ada_Whitespace | Ada_Prep_Line);
+                  pragma Assert
+                    (K in Ada_Comment | Ada_Whitespace | Ada_Prep_Line);
                end;
             end if;
          end loop;
@@ -4590,10 +4577,9 @@ package body METRICS.Actions is
          B := Node.Parents'Length > 2;
          if B and then False -- ???See P907-045
          then
-            pragma
-              Assert
-                (Node.Parents (3)
-                 = Element (Node_Stack, Last_Index (Node_Stack) - 2));
+            pragma Assert
+              (Node.Parents (3)
+               = Element (Node_Stack, Last_Index (Node_Stack) - 2));
          end if;
 
          if not In_Ignored_Assertion then
@@ -4635,10 +4621,9 @@ package body METRICS.Actions is
                   if Kind (Node)
                      in Ada_Generic_Package_Decl | Ada_Generic_Subp_Decl
                   then
-                     pragma
-                       Assert
-                         ((I = 1)
-                          = (Cur_Child = G_Formal_Part (Node).As_Ada_Node));
+                     pragma Assert
+                       ((I = 1)
+                        = (Cur_Child = G_Formal_Part (Node).As_Ada_Node));
                      pragma Assert (not In_Generic_Formal_Part);
                      if I = 1 then
                         In_Generic_Formal_Part := True;
@@ -4720,11 +4705,10 @@ package body METRICS.Actions is
       Pop (Node_Stack);
       pragma Assert (Length (Metrix_Stack) = 1);
       pragma Assert (Length (Node_Stack) = 0);
-      pragma
-        Assert
-          (File_M.Vals (Complexity_Cyclomatic)
-           = File_M.Vals (Complexity_Statement)
-             + File_M.Vals (Complexity_Expression));
+      pragma Assert
+        (File_M.Vals (Complexity_Cyclomatic)
+         = File_M.Vals (Complexity_Statement)
+           + File_M.Vals (Complexity_Expression));
 
       if Debug_Flag_V then
          Outdent;
@@ -4933,16 +4917,14 @@ package body METRICS.Actions is
       pragma Assert (M.Vals (Lines_Eol_Comment) <= L);
       pragma Assert (M.Vals (Lines_Blank) <= L);
 
-      pragma
-        Assert
-          (M.Vals (Logical_Source_Lines)
-           = M.Vals (Statements) + M.Vals (Declarations));
+      pragma Assert
+        (M.Vals (Logical_Source_Lines)
+         = M.Vals (Statements) + M.Vals (Declarations));
 
-      pragma
-        Assert
-          (M.Vals (Hierarchy_Coupling_Out) <= M.Vals (Tagged_Coupling_Out));
-      pragma
-        Assert (M.Vals (Hierarchy_Coupling_In) <= M.Vals (Tagged_Coupling_In));
+      pragma Assert
+        (M.Vals (Hierarchy_Coupling_Out) <= M.Vals (Tagged_Coupling_Out));
+      pragma Assert
+        (M.Vals (Hierarchy_Coupling_In) <= M.Vals (Tagged_Coupling_In));
    end Validate;
 
    procedure Validate_Coupling (Units_For_Coupling : Metrix_Vectors.Vector) is
@@ -4956,13 +4938,12 @@ package body METRICS.Actions is
          end loop;
       end loop;
 
-      pragma
-        Assert (Totals (Tagged_Coupling_Out) = Totals (Tagged_Coupling_In));
-      pragma
-        Assert
-          (Totals (Hierarchy_Coupling_Out) = Totals (Hierarchy_Coupling_In));
-      pragma
-        Assert (Totals (Control_Coupling_Out) = Totals (Control_Coupling_In));
+      pragma Assert
+        (Totals (Tagged_Coupling_Out) = Totals (Tagged_Coupling_In));
+      pragma Assert
+        (Totals (Hierarchy_Coupling_Out) = Totals (Hierarchy_Coupling_In));
+      pragma Assert
+        (Totals (Control_Coupling_Out) = Totals (Control_Coupling_In));
       pragma Assert (Totals (Unit_Coupling_Out) = Totals (Unit_Coupling_In));
    end Validate_Coupling;
 
